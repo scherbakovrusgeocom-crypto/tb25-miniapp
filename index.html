@@ -53,7 +53,7 @@
   @keyframes spin { 100% { transform: rotate(360deg); } }
 
   header { padding: 16px 16px 6px; }
-  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
   .badge-ai {
     display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800;
     color: var(--neon-mint); background: rgba(0, 245, 155, 0.08); padding: 5px 12px;
@@ -76,9 +76,19 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
+  .meta-bar {
+    padding: 0 16px 8px;
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .stats-hud {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    margin: 8px 16px 12px; padding: 12px 8px;
+    margin: 4px 16px 12px; padding: 12px 8px;
     background: var(--bg-surface); backdrop-filter: blur(16px);
     border: 1px solid var(--border-subtle); border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
@@ -144,7 +154,6 @@
   .league-label { font-size: 11px; font-weight: 700; color: var(--text-muted); background: rgba(255, 255, 255, 0.04); padding: 4px 10px; border-radius: 8px; }
   .badges-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
   .badge-tag { font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.3px; }
-  .badge-val { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3); color: var(--neon-cyan); }
   .badge-drop { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--neon-rose); }
   .badge-push { background: rgba(156, 163, 175, 0.14); border: 1px solid rgba(156, 163, 175, 0.3); color: #D1D5DB; }
   .badge-live { background: rgba(244, 63, 94, 0.18); border: 1px solid var(--neon-rose); color: var(--neon-rose); }
@@ -245,7 +254,12 @@
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
-  .state-empty { text-align: center; padding: 40px 16px; color: var(--text-muted); font-size: 13px; }
+  .state-empty { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+  .state-diag { margin-top: 10px; font-size: 11px; color: #6B7280; font-family: 'JetBrains Mono', monospace; }
+  .btn-diag-reset {
+    margin-top: 14px; background: rgba(0, 245, 155, 0.12); border: 1px solid var(--neon-mint);
+    color: var(--neon-mint); padding: 8px 14px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -270,6 +284,11 @@
   </div>
   <h1>ТОТАЛ БОЛЬШЕ 2.5</h1>
 </header>
+
+<div class="meta-bar">
+  <span id="meta-cutoff">База с 2026-12-15</span>
+  <span id="meta-updated">Обновлено: —</span>
+</div>
 
 <div class="stats-hud">
   <div class="hud-col">
@@ -332,6 +351,7 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyBZ28VHogHqT4_sZTAw46JoPaDYSiZx7W0EcWN3wxyK7EPgMc5NlUhbi9TUAeykz-y/exec';
 const REF_LINK = 'https://baltbet.ru/account/register?refpromo=1221753';
+const APP_SHARE_URL = 'https://t.me/total25_signals_bot/app';
 
 let activeTab = 'today';
 let cachedMatches = [];
@@ -341,6 +361,7 @@ let activeStatusFilter = 'ALL';
 let currentSearch = '';
 let currentSort = 'AI_PRIORITY';
 let currentStake = 1000;
+let lastDiagInfo = '';
 
 let tg = null;
 try {
@@ -399,30 +420,28 @@ async function sharePredictionFromBtn(btn) {
   const odd = btn.dataset.odd || '1.80';
   const prob = btn.dataset.prob || '60';
   const text = `⚽ ${home} — ${away}\n🎯 Прогноз: Тотал Больше 2.5\n📊 Вероятность: ${prob}% | Кэф: ${odd}\n\nСмотри в TOTAL 2.5 PRO:`;
-  const url = 'https://t.me/total25_signals_bot/app';
 
   if (navigator.share) {
-    try { await navigator.share({ title: `${home} — ${away}`, text, url }); return; } catch(e){}
+    try { await navigator.share({ title: `${home} — ${away}`, text, url: APP_SHARE_URL }); return; } catch(e){}
   }
   if (tg?.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(text)}`);
     return;
   }
-  copyToClipboard(`${text}\n${url}`);
+  copyToClipboard(`${text}\n${APP_SHARE_URL}`);
 }
 
 async function shareApp() {
   if (tg) tg.HapticFeedback?.impactOccurred('medium');
   const text = '🔥 Рекомендую приложение с математической и ИИ-аналитикой на ТБ 2.5:';
-  const url = 'https://t.me/total25_signals_bot/app';
   if (navigator.share) {
-    try { await navigator.share({ title: 'TOTAL 2.5 PRO', text, url }); return; } catch(e){}
+    try { await navigator.share({ title: 'TOTAL 2.5 PRO', text, url: APP_SHARE_URL }); return; } catch(e){}
   }
   if (tg?.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(text)}`);
     return;
   }
-  copyToClipboard(`${text}\n${url}`);
+  copyToClipboard(`${text}\n${APP_SHARE_URL}`);
 }
 
 function hideLoader() {
@@ -476,8 +495,17 @@ async function fetchData(forceRefresh) {
     const res = await fetch(`${API_URL}?action=${action}&_t=${Date.now()}`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
+
+    if (json?.cutoffDate) {
+      document.getElementById('meta-cutoff').textContent = `База с ${json.cutoffDate}`;
+    }
+    if (json?.updatedAtMsk) {
+      document.getElementById('meta-updated').textContent = `Обновлено: ${json.updatedAtMsk} МСК`;
+    }
+
     const rawList = Array.isArray(json?.items) ? json.items : (Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []));
     const normalized = rawList.map(normalizeMatchItem_);
+    lastDiagInfo = `action=${action} | ok=${Boolean(json?.ok)} | count=${normalized.length}`;
 
     if (json?.hud) {
       if (json.hud.winrate) document.getElementById('hud-winrate').textContent = json.hud.winrate;
@@ -490,13 +518,20 @@ async function fetchData(forceRefresh) {
       renderView(normalized);
     } else {
       cachedMatches = normalized;
-      renderHUD(normalized);
+      renderHUD(normalized, json?.hud);
       renderLeagues(normalized);
       renderView(activeTab === 'express' ? generateClientExpress(normalized) : normalized);
     }
     hideLoader();
   } catch (e) {
-    app.innerHTML = '<div class="state-empty">⚠️ Не удалось связаться с базой. Проверьте развёртывание веб-приложения.</div>';
+    lastDiagInfo = `fetch_error=${e.message}`;
+    app.innerHTML = `
+      <div class="state-empty">
+        ⚠️ Не удалось связаться с базой. Проверьте развёртывание веб-приложения.
+        <div class="state-diag">${esc(lastDiagInfo)}</div>
+        <button class="btn-diag-reset" onclick="fetchData(true)">Повторить запрос</button>
+      </div>
+    `;
     hideLoader();
   }
 }
@@ -548,13 +583,13 @@ function generateClientExpress(matches) {
   return { matches: selected };
 }
 
-function renderHUD(matches) {
-  document.getElementById('hud-matches').textContent = matches.length || '0';
+function renderHUD(matches, hud) {
+  document.getElementById('hud-matches').textContent = (hud && typeof hud.matches === 'number') ? hud.matches : (matches.length || 0);
   let liveCount = 0;
   matches.forEach(m => {
     if (String(m.status || m.result || '').includes('Live')) liveCount++;
   });
-  document.getElementById('hud-live').textContent = liveCount;
+  document.getElementById('hud-live').textContent = (hud && typeof hud.live === 'number') ? hud.live : liveCount;
 }
 
 function renderLeagues(matches) {
@@ -585,6 +620,19 @@ function setStatusFilter(status) {
   document.querySelectorAll('.status-chip').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.status === status);
   });
+  renderView(cachedMatches);
+}
+
+function resetFilters() {
+  activeLeague = 'ALL';
+  activeStatusFilter = 'ALL';
+  currentSearch = '';
+  const input = document.getElementById('match-search');
+  if (input) input.value = '';
+  document.querySelectorAll('.status-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.status === 'ALL');
+  });
+  renderLeagues(cachedMatches);
   renderView(cachedMatches);
 }
 
@@ -637,7 +685,12 @@ function setStake(val) {
 function renderExpressTicket_(ticket) {
   const legs = ticket?.matches || [];
   if (legs.length < 2) {
-    return '<div class="state-empty">Пока недостаточно событий для сборки двойника 65%+.</div>';
+    return `
+      <div class="state-empty">
+        Пока недостаточно событий для сборки двойника 65%+.
+        <div class="state-diag">${esc(lastDiagInfo)}</div>
+      </div>
+    `;
   }
   let totalOdd = 1;
   const legsHtml = legs.map((m, i) => {
@@ -680,7 +733,12 @@ function renderExpressTicket_(ticket) {
 
 function renderArchiveList_(rows) {
   if (!rows || !rows.length) {
-    return '<div class="state-empty">Архив пока пуст.</div>';
+    return `
+      <div class="state-empty">
+        Архив пока пуст.
+        <div class="state-diag">${esc(lastDiagInfo)}</div>
+      </div>
+    `;
   }
   return rows.slice(-40).reverse().map(m => {
     const st = String(m.status || m.result || '—');
@@ -747,7 +805,14 @@ function renderView(data) {
   }
 
   if (!list.length) {
-    app.innerHTML = '<div class="state-empty">На сегодня нет матчей по выбранному фильтру.</div>';
+    app.innerHTML = `
+      <div class="state-empty">
+        На сегодня нет матчей по выбранному фильтру.
+        <div class="state-diag">${esc(lastDiagInfo)}</div>
+        <button class="btn-diag-reset" onclick="resetFilters()">Сбросить фильтры</button>
+        <button class="btn-diag-reset" style="margin-left:6px;" onclick="fetchData(true)">Обновить с сервера</button>
+      </div>
+    `;
     return;
   }
 
