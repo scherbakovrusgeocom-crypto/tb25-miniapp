@@ -211,6 +211,9 @@
   }
   .ticket-top { text-align: center; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); padding-bottom: 14px; }
   .ticket-kef-hero { font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 900; color: #fff; }
+  .ticket-leg { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+  .ticket-leg-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+  .ticket-leg-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
 
   .calc-payout-box {
     margin: 14px 0; background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 14px; border: 1px solid var(--border-subtle);
@@ -259,7 +262,7 @@
     <div class="badge-ai"><div class="pulse-dot"></div> AI PREDICTION HUB</div>
     <div class="header-actions">
       <button class="btn-header-act" onclick="fetchData(true)" title="Обновить">🔄</button>
-      <a href="https://baltbet.ru/account/register?refpromo=1221753" target="_blank" class="btn-header-act" style="color: var(--neon-gold); border-color: rgba(245,158,11,0.3);">
+      <a href="https://baltbet.ru/account/register?refpromo=1221753" target="_blank" rel="noopener" class="btn-header-act" style="color: var(--neon-gold); border-color: rgba(245,158,11,0.3);">
         🎁 10 000 ₽
       </a>
       <button class="btn-header-act" onclick="shareApp()">Поделиться</button>
@@ -332,7 +335,7 @@ const REF_LINK = 'https://baltbet.ru/account/register?refpromo=1221753';
 
 let activeTab = 'today';
 let cachedMatches = [];
-let cachedStats = null;
+let cachedArchive = [];
 let activeLeague = 'ALL';
 let activeStatusFilter = 'ALL';
 let currentSearch = '';
@@ -389,13 +392,17 @@ function copyToClipboard(text) {
   }
 }
 
-async function sharePrediction(home, away, odd, prob) {
+async function sharePredictionFromBtn(btn) {
   if (tg) tg.HapticFeedback?.impactOccurred('light');
+  const home = btn.dataset.home || '';
+  const away = btn.dataset.away || '';
+  const odd = btn.dataset.odd || '1.80';
+  const prob = btn.dataset.prob || '60';
   const text = `⚽ ${home} — ${away}\n🎯 Прогноз: Тотал Больше 2.5\n📊 Вероятность: ${prob}% | Кэф: ${odd}\n\nСмотри в TOTAL 2.5 PRO:`;
   const url = 'https://t.me/total25_signals_bot/app';
 
   if (navigator.share) {
-    try { await navigator.share({ title: `${home} — ${away}`, text: text, url: url }); return; } catch(e){}
+    try { await navigator.share({ title: `${home} — ${away}`, text, url }); return; } catch(e){}
   }
   if (tg?.openTelegramLink) {
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
@@ -409,7 +416,7 @@ async function shareApp() {
   const text = '🔥 Рекомендую приложение с математической и ИИ-аналитикой на ТБ 2.5:';
   const url = 'https://t.me/total25_signals_bot/app';
   if (navigator.share) {
-    try { await navigator.share({ title: 'TOTAL 2.5 PRO', text: text, url: url }); return; } catch(e){}
+    try { await navigator.share({ title: 'TOTAL 2.5 PRO', text, url }); return; } catch(e){}
   }
   if (tg?.openTelegramLink) {
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
@@ -425,42 +432,85 @@ function hideLoader() {
   setTimeout(() => { try { l.remove(); } catch(e){} }, 250);
 }
 
+function normalizeMatchItem_(raw) {
+  if (Array.isArray(raw)) {
+    const isB6 = String(raw[6] || '').includes(':') || String(raw[10] || '').includes('ТБ 2.5') || String(raw[10] || '').includes('ТМ 2.5');
+    return {
+      home: isB6 ? raw[3] : raw[1],
+      away: isB6 ? raw[4] : raw[2],
+      league: isB6 ? raw[5] : raw[7],
+      time: raw[2] || raw[9] || '',
+      score: isB6 ? raw[6] : raw[11],
+      status: isB6 ? raw[10] : raw[13],
+      result: isB6 ? raw[10] : raw[13],
+      totalDisplay: isB6 ? raw[7] : raw[3],
+      probability: raw[4] || 60,
+      prediction: raw[6] || '',
+      odd: raw[15] || '1.80'
+    };
+  }
+  return raw || {};
+}
+
+function switchView(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.dock-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  fetchData(false);
+}
+
 async function fetchData(forceRefresh) {
   const app = document.getElementById('app');
 
   if (!forceRefresh) {
     if (activeTab === 'today' && cachedMatches.length > 0) { renderView(cachedMatches); return; }
     if (activeTab === 'express' && cachedMatches.length > 0) { renderView(generateClientExpress(cachedMatches)); return; }
-    if (activeTab === 'stats' && cachedStats) { renderView(cachedStats); return; }
+    if (activeTab === 'stats' && cachedArchive.length > 0) { renderView(cachedArchive); return; }
   }
 
   app.innerHTML = '<div class="state-empty">Синхронизация с сервером...</div>';
-  const action = activeTab === 'stats' ? 'yesterday' : 'today';
+  const action = activeTab === 'stats' ? 'archive' : 'today';
 
   try {
     const res = await fetch(`${API_URL}?action=${action}&_t=${Date.now()}`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
-    const data = (json && json.data !== undefined) ? json.data : json;
+    const rawList = Array.isArray(json?.items) ? json.items : (Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []));
+    const normalized = rawList.map(normalizeMatchItem_);
 
-    if (json && json.hud) {
+    if (json?.hud) {
       if (json.hud.winrate) document.getElementById('hud-winrate').textContent = json.hud.winrate;
       if (json.hud.roi) document.getElementById('hud-roi').textContent = json.hud.roi;
     }
 
-    if (activeTab === 'today' || activeTab === 'express') {
-      cachedMatches = Array.isArray(data) ? data : [];
-      renderHUD(cachedMatches);
-      renderLeagues(cachedMatches);
-    } else if (activeTab === 'stats') {
-      cachedStats = data;
+    if (activeTab === 'stats') {
+      cachedArchive = normalized;
+      updateArchiveHud_(normalized);
+      renderView(normalized);
+    } else {
+      cachedMatches = normalized;
+      renderHUD(normalized);
+      renderLeagues(normalized);
+      renderView(activeTab === 'express' ? generateClientExpress(normalized) : normalized);
     }
-
-    renderView(activeTab === 'express' ? generateClientExpress(cachedMatches) : data);
     hideLoader();
-  } catch(e) {
+  } catch (e) {
     app.innerHTML = '<div class="state-empty">⚠️ Не удалось связаться с базой. Проверьте развёртывание веб-приложения.</div>';
     hideLoader();
+  }
+}
+
+function updateArchiveHud_(rows) {
+  let wins = 0, losses = 0;
+  rows.forEach(r => {
+    const st = String(r.status || r.result || '');
+    if (st.includes('Зашёл') || st.includes('✅')) wins++;
+    else if (st.includes('Не зашёл') || st.includes('❌')) losses++;
+  });
+  const denom = wins + losses;
+  if (denom > 0) {
+    document.getElementById('hud-winrate').textContent = Math.round((wins / denom) * 100) + '%';
   }
 }
 
@@ -468,7 +518,7 @@ function generateClientExpress(matches) {
   const valid = matches.filter(m => {
     const st = String(m.status || m.result || '');
     const pr = String(m.prediction || '');
-    const isPending = st.includes('Ожидание') || st.includes('Live') || !st;
+    const isPending = st.includes('Ожидание') || st.includes('Ожидается') || st.includes('Live') || !st;
     const isAiOk = !pr.includes('🔴') && !pr.includes('НЕ ВЕРИТ');
     const odd = parseFloat(m.odd || 1.6);
     return isPending && isAiOk && odd >= 1.35 && odd <= 2.35;
@@ -579,324 +629,229 @@ function extractAiComment_(predStr) {
   return dashIdx > 0 ? s.slice(dashIdx + 1).trim() : '';
 }
 
+function setStake(val) {
+  currentStake = val;
+  if (activeTab === 'express') renderView(generateClientExpress(cachedMatches));
+}
+
+function renderExpressTicket_(ticket) {
+  const legs = ticket?.matches || [];
+  if (legs.length < 2) {
+    return '<div class="state-empty">Пока недостаточно событий для сборки двойника 65%+.</div>';
+  }
+  let totalOdd = 1;
+  const legsHtml = legs.map((m, i) => {
+    const odd = parseFloat(m.odd) || 1.62;
+    totalOdd *= odd;
+    return `
+      <div class="ticket-leg">
+        <div class="ticket-leg-title">${i + 1}. ${esc(m.home)} — ${esc(m.away)}</div>
+        <div class="ticket-leg-meta">
+          <span>${esc(m.league || 'Лига')}</span>
+          <span style="color:var(--neon-mint);font-family:'JetBrains Mono';font-weight:800;">ТБ 2.5 · @ ${odd.toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const payout = Math.round(currentStake * totalOdd);
+  const chips = [500, 1000, 2500, 5000].map(v =>
+    `<button class="chip-amount ${currentStake === v ? 'active' : ''}" onclick="setStake(${v})">${v} ₽</button>`
+  ).join('');
+
+  return `
+    <div class="express-ticket">
+      <div class="ticket-top">
+        <div style="font-size:11px;font-weight:800;color:var(--neon-gold);">🔥 ЭКСПРЕСС ДНЯ</div>
+        <div class="ticket-kef-hero">${totalOdd.toFixed(2)}</div>
+      </div>
+      ${legsHtml}
+      <div class="calc-payout-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+          <span>Выплата при ${currentStake} ₽:</span>
+          <span style="color:var(--neon-mint);font-family:'JetBrains Mono';">${payout} ₽</span>
+        </div>
+        <div class="payout-chips">${chips}</div>
+      </div>
+      <a href="${REF_LINK}" target="_blank" rel="noopener" class="btn-bet-ref" style="justify-content:center;padding:12px;">🎁 Собрать купон в Балтбет</a>
+    </div>
+  `;
+}
+
+function renderArchiveList_(rows) {
+  if (!rows || !rows.length) {
+    return '<div class="state-empty">Архив пока пуст.</div>';
+  }
+  return rows.slice(-40).reverse().map(m => {
+    const st = String(m.status || m.result || '—');
+    const isWon = st.includes('Зашёл') || st.includes('✅');
+    const isPush = st.includes('Возврат') || st.includes('♻️');
+    const badge = isWon
+      ? '<span class="badge-tag badge-won">✅ ЗАШЁЛ</span>'
+      : (isPush ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>' : '<span class="badge-tag badge-drop">❌ МИМО</span>');
+    return `
+      <div class="match-card">
+        <div class="card-top">
+          <span class="league-label">${esc(m.league || 'Архив')}</span>
+          ${badge}
+        </div>
+        <div class="teams-matchup">
+          <div class="team-name home">${esc(m.home)}</div>
+          <div class="match-indicator">${esc(m.score || '—')}</div>
+          <div class="team-name away">${esc(m.away)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderView(data) {
   const app = document.getElementById('app');
   const searchBox = document.getElementById('search-box-wrap');
   const statusChips = document.getElementById('status-chips-wrap');
   const leaguesScroll = document.getElementById('leagues-container');
 
-  if (activeTab !== 'today') {
-    if (searchBox) searchBox.style.display = 'none';
-    if (statusChips) statusChips.style.display = 'none';
-    if (leaguesScroll) leaguesScroll.style.display = 'none';
-  } else {
-    if (searchBox) searchBox.style.display = 'flex';
-    if (statusChips) statusChips.style.display = 'flex';
-    if (leaguesScroll) leaguesScroll.style.display = 'flex';
-  }
+  const isToday = activeTab === 'today';
+  if (searchBox) searchBox.style.display = isToday ? 'flex' : 'none';
+  if (statusChips) statusChips.style.display = isToday ? 'flex' : 'none';
+  if (leaguesScroll) leaguesScroll.style.display = isToday ? 'flex' : 'none';
 
-  if (activeTab === 'today') {
-    let list = Array.isArray(data) ? data.slice() : [];
-
-    if (activeLeague !== 'ALL') {
-      list = list.filter(m => (m.league || '').trim() === activeLeague);
-    }
-
-    if (activeStatusFilter === 'AI_TOP') {
-      list = list.filter(m => String(m.prediction || '').includes('🟢') || String(m.prediction || '').includes('💎'));
-    } else if (activeStatusFilter === 'LIVE') {
-      list = list.filter(m => String(m.status || m.result || '').includes('Live'));
-    } else if (activeStatusFilter === 'UPCOMING') {
-      list = list.filter(m => !String(m.status || m.result || '').includes('Live') && !String(m.status || m.result || '').includes('Зашёл') && !String(m.status || m.result || '').includes('Не зашёл') && !String(m.status || m.result || '').includes('Возврат'));
-    } else if (activeStatusFilter === 'VALUE') {
-      list = list.filter(m => String(m.prediction || '').includes('💎') || String(m.prediction || '').includes('Прогруз'));
-    }
-
-    if (currentSearch) {
-      list = list.filter(m => (m.home || '').toLowerCase().includes(currentSearch) || (m.away || '').toLowerCase().includes(currentSearch));
-    }
-
-    if (!list.length) {
-      app.innerHTML = '<div class="state-empty">На сегодня нет матчей по выбранному фильтру.</div>';
-      return;
-    }
-
-    list.sort((a, b) => {
-      if (currentSort === 'AI_PRIORITY') {
-        const pAiA = getAiPriority_(a.prediction);
-        const pAiB = getAiPriority_(b.prediction);
-        if (pAiB !== pAiA) return pAiB - pAiA;
-        return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
-      }
-      if (currentSort === 'PROB') return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
-      if (currentSort === 'ODD') return (parseFloat(b.odd) || 0) - (parseFloat(a.odd) || 0);
-      if (currentSort === 'TIME') return String(a.time || '').localeCompare(String(b.time || ''));
-      return 0;
-    });
-
-    let html = '';
-    list.forEach(m => {
-      const prob = parseInt(m.probability) || 60;
-      const predStr = String(m.prediction || '');
-      const statusStr = String(m.status || m.result || '');
-      const isLive = statusStr.includes('Live');
-      const isWon = statusStr.includes('Зашёл');
-      const isPush = statusStr.includes('Возврат') || statusStr.includes('♻️');
-      const isLost = !isWon && !isPush && statusStr.includes('Не зашёл');
-      const isDiamond = predStr.includes('💎') || Boolean(m.isDiamond);
-      const hasDrop = predStr.includes('📉') || predStr.includes('Прогруз');
-      const isAiGreen = predStr.includes('🟢');
-      const isAiRed = predStr.includes('🔴') || predStr.includes('НЕ ВЕРИТ');
-      const isAiYellow = !isDiamond && !isAiGreen && !isAiRed && (predStr.includes('🟡') || predStr.includes('СТРАХОВКА'));
-
-      const aiComment = extractAiComment_(predStr);
-      const outcome = estimateOutcome(prob);
-
-      let centerBox = `<div class="match-indicator">${esc(m.time || '18:00')}</div>`;
-      if (isLive || (m.score !== undefined && m.score !== '' && m.score !== '—')) {
-        centerBox = `<div class="match-indicator live">${esc(m.score || '0:0')}</div>`;
-      }
-
-      let kefDisplay = esc(m.odd || '1.80');
-      const oddNum = parseFloat(m.odd);
-      const openNum = parseFloat(m.openOdd);
-      if (isFinite(openNum) && isFinite(oddNum) && openNum > oddNum) {
-        kefDisplay = `${esc(m.openOdd)} ➔ ${esc(m.odd)} <span class="kef-drop-arrow">📉</span>`;
-      }
-
-      const sharePayload = encodeURIComponent(JSON.stringify({
-        home: m.home, away: m.away, odd: m.odd || '1.80', prob: prob
-      }));
-
-      html += `
-        <div class="match-card ${isWon || isLost ? 'finished' : ''} ${(isAiGreen || isDiamond) ? 'ai-green' : (isAiRed ? 'ai-red' : '')}">
-          <div class="card-top">
-            <span class="league-label">${esc(m.league || 'Турнир')} · xG ${esc(m.totalDisplay || '2.5')}</span>
-            <div class="badges-group">
-              ${isLive ? '<span class="badge-tag badge-live">🔴 LIVE</span>' : ''}
-              ${isWon ? '<span class="badge-tag badge-won">✅ ЗАШЁЛ</span>' : ''}
-              ${isPush ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>' : ''}
-              ${isLost ? '<span class="badge-tag badge-drop">❌ МИМО</span>' : ''}
-              ${isDiamond ? '<span class="badge-tag badge-ai-green">💎 АЛМАЗ 3/3</span>' : (isAiGreen ? '<span class="badge-tag badge-ai-green">🟢 ИИ ЗА</span>' : '')}
-              ${isAiYellow ? '<span class="badge-tag badge-ai-yellow">🟡 СТРАХОВКА</span>' : ''}
-              ${isAiRed ? '<span class="badge-tag badge-ai-red">🔴 ПРОПУСК</span>' : ''}
-              ${hasDrop ? '<span class="badge-tag badge-drop">📉 ПРОГРУЗ</span>' : ''}
-            </div>
-          </div>
-          <div class="teams-matchup">
-            <div class="team-name home">${esc(m.home)}</div>
-            ${centerBox}
-            <div class="team-name away">${esc(m.away)}</div>
-          </div>
-
-          <div class="outcome-row">
-            <span class="outcome-label">Прогноз на исход (1X2):</span>
-            <span class="outcome-val">${esc(m.outcome || outcome.text)}</span>
-          </div>
-
-          ${aiComment ? `<div class="ai-comment-box">🤖 ${esc(aiComment)}</div>` : ''}
-          <div class="prob-meter">
-            <div class="prob-meta">
-              <span>Вероятность ТБ 2.5 ${esc(m.stars || '⭐⭐⭐')}</span>
-              <span style="color:var(--neon-mint); font-family:'JetBrains Mono';">${prob}%</span>
-            </div>
-            <div class="prob-meter-bg">
-              <div class="prob-meter-fill" style="width: ${prob}%;"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <div class="kef-stack">
-              <span class="kef-caption">КЭФ:</span>
-              <span class="kef-figure">${kefDisplay}</span>
-            </div>
-            <div class="actions-cluster">
-              <a href="${REF_LINK}" target="_blank" class="btn-bet-ref">
-                ПОСТАВИТЬ ⚡
-              </a>
-              <button class="btn-icon-share" data-share="${sharePayload}" onclick="handleShareClick(this)">
-                <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    });
-    app.innerHTML = html;
-  }
-
-  else if (activeTab === 'express') {
-    const list = (data && data.matches) ? data.matches : generateClientExpress(cachedMatches).matches;
-    if (!list || !list.length) {
-      app.innerHTML = '<div class="state-empty">Недостаточно матчей для сбора экспресса на сегодня.</div>';
-      return;
-    }
-
-    let totalOdd = 1;
-    list.forEach(m => totalOdd *= parseFloat(m.odd || 1.6));
-    const winPayout = Math.round(currentStake * totalOdd);
-
-    app.innerHTML = `
-      <div class="express-ticket">
-        <div class="ticket-top">
-          <div style="font-size: 11px; font-weight: 800; color: var(--neon-gold); letter-spacing: 1.2px;">КУПОН ДНЯ (ТБ 2.5 + ОДОБРЕНО ИИ)</div>
-          <div class="ticket-kef-hero">${totalOdd.toFixed(2)}</div>
-          <div style="font-size: 11px; color: var(--text-muted);">Автоматический гибридный экспресс</div>
-        </div>
-
-        <div class="calc-payout-box">
-          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--text-muted);">
-            <span>Сумма ставки:</span>
-            <span style="color:var(--neon-mint); font-family:'JetBrains Mono';">${currentStake} ₽</span>
-          </div>
-          <div class="payout-chips">
-            <div class="chip-amount ${currentStake === 500 ? 'active':''}" onclick="setBetStake(500)">500 ₽</div>
-            <div class="chip-amount ${currentStake === 1000 ? 'active':''}" onclick="setBetStake(1000)">1 000 ₽</div>
-            <div class="chip-amount ${currentStake === 2500 ? 'active':''}" onclick="setBetStake(2500)">2 500 ₽</div>
-            <div class="chip-amount ${currentStake === 5000 ? 'active':''}" onclick="setBetStake(5000)">5 000 ₽</div>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); font-size:12px; font-weight:800;">
-            <span>Возможный выигрыш:</span>
-            <span style="color:var(--neon-gold); font-family:'JetBrains Mono'; font-size:15px;">${winPayout.toLocaleString('ru-RU')} ₽</span>
-          </div>
-        </div>
-
-        ${list.map((m, i) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-subtle);">
-            <div>
-              <div style="font-size:13px; font-weight:800;">${i+1}. ${esc(m.home)} — ${esc(m.away)}</div>
-              <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${esc(m.league || 'Лига')} · ТБ 2.5</div>
-            </div>
-            <div style="font-family:'JetBrains Mono'; font-weight:900; color:var(--neon-mint); font-size:15px;">${esc(m.odd)}</div>
-          </div>
-        `).join('')}
-
-        <div style="display:flex; gap:8px; margin-top:14px;">
-          <a href="${REF_LINK}" target="_blank" class="btn-bet-ref" style="flex:2; justify-content:center; padding:11px;">
-            ПОСТАВИТЬ КУПОН ⚡
-          </a>
-          <button onclick="shareExpressTicket('${totalOdd.toFixed(2)}', ${list.length})" class="btn-icon-share" style="width:42px; height:42px;">
-            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          </button>
-        </div>
-      </div>
-    `;
-  }
-
-  else if (activeTab === 'stats') {
-    const wins = data.wins || 0;
-    const loses = data.loses || 0;
-    const acc = data.accuracy || 0;
-    const profit = data.profit || '0 ₽';
-    const roi = data.roi || '0%';
-    const recent = Array.isArray(data.recent) ? data.recent : [];
-
-    let recentHtml = '';
-    if (recent.length > 0) {
-      recentHtml = `<div style="margin-top:16px; text-align:left;">
-        <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase;">Последние завершенные матчи:</div>
-        ${recent.map(r => {
-          const rStr = String(r.result || '');
-          const icon = rStr.includes('✅') ? '✅' : (rStr.includes('♻️') ? '♻️' : '❌');
-          const clr = rStr.includes('✅') ? 'var(--neon-mint)' : (rStr.includes('♻️') ? 'var(--neon-gold)' : 'var(--neon-rose)');
-          const clvM = rStr.match(/CLV:\s*([+\-]?\d+(?:\.\d+)?%)/i);
-          const clvTxt = clvM ? ` · CLV ${clvM[1]}` : '';
-          return `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-subtle); font-size:12px;">
-            <div>
-              <div style="font-weight:700;">${esc(r.home)} — ${esc(r.away)}</div>
-              <div style="font-size:10px; color:var(--text-muted);">${esc(r.league)} · Кэф ${esc(r.odd)}${esc(clvTxt)}</div>
-            </div>
-            <div style="text-align:right; font-family:'JetBrains Mono'; font-weight:800; color:${clr};">
-              ${esc(r.score || '—')} ${icon}
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`;
-    }
-
-    app.innerHTML = `
-      <div class="match-card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:48px; font-weight:900; font-family:'JetBrains Mono'; color:var(--neon-mint);">${acc}%</div>
-        <div style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-top:4px;">ВИНРЕЙТ МОДЕЛИ (АРХИВ)</div>
-
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:20px;">
-          <div style="background:rgba(0,245,155,0.08); border:1px solid rgba(0,245,155,0.2); padding:12px; border-radius:12px;">
-            <div style="font-size:20px; font-weight:900; font-family:'JetBrains Mono'; color:var(--neon-mint);">${wins}</div>
-            <div style="font-size:9px; font-weight:800; color:var(--text-muted);">ЗАШЛО</div>
-          </div>
-          <div style="background:rgba(244,63,94,0.08); border:1px solid rgba(244,63,94,0.2); padding:12px; border-radius:12px;">
-            <div style="font-size:20px; font-weight:900; font-family:'JetBrains Mono'; color:var(--neon-rose);">${loses}</div>
-            <div style="font-size:9px; font-weight:800; color:var(--text-muted);">МИМО</div>
-          </div>
-          <div style="background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.2); padding:12px; border-radius:12px;">
-            <div style="font-size:16px; font-weight:900; font-family:'JetBrains Mono'; color:var(--neon-cyan);">${esc(roi)}</div>
-            <div style="font-size:9px; font-weight:800; color:var(--text-muted);">ROI</div>
-          </div>
-        </div>
-
-        <div style="margin-top:16px; padding:12px; background:rgba(255,255,255,0.03); border-radius:12px; font-size:12px; font-weight:700; color:var(--text-muted);">
-          Чистый профит флэтом (1 000 ₽): <b style="color:var(--neon-gold);">${esc(profit)}</b>
-        </div>
-        ${recentHtml}
-      </div>
-    `;
-  }
-}
-
-function handleShareClick(btn) {
-  try {
-    const payload = JSON.parse(decodeURIComponent(btn.dataset.share));
-    sharePrediction(payload.home, payload.away, payload.odd, payload.prob);
-  } catch (e) {
-    triggerToast('⚠️ Ошибка share');
-  }
-}
-
-function setBetStake(val) {
-  if (tg) tg.HapticFeedback?.selectionChanged();
-  currentStake = val;
   if (activeTab === 'express') {
-    renderView(generateClientExpress(cachedMatches));
-  }
-}
-
-async function shareExpressTicket(totalOdd, count) {
-  if (tg) tg.HapticFeedback?.impactOccurred('medium');
-  const text = `🔥 ТОП-ЭКСПРЕСС ДНЯ (ТБ 2.5)\n💰 Коэффициент: ${totalOdd}\n📊 Событий: ${count}\n\nСмотри купон в приложении:`;
-  const url = 'https://t.me/total25_signals_bot/app';
-
-  if (navigator.share) {
-    try { await navigator.share({ title: 'ТОП-Экспресс дня', text: text, url: url }); return; } catch(e){}
-  }
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    app.innerHTML = renderExpressTicket_(data);
     return;
   }
-  copyToClipboard(`${text}\n${url}`);
-}
 
-function switchView(tab) {
-  if (tg) tg.HapticFeedback?.impactOccurred('light');
-  activeTab = tab;
-  if (tab !== 'today') {
-    activeLeague = 'ALL';
-    activeStatusFilter = 'ALL';
-    currentSearch = '';
-    const searchInput = document.getElementById('match-search');
-    if (searchInput) searchInput.value = '';
-    document.querySelectorAll('.status-chip').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.status === 'ALL');
-    });
+  if (activeTab === 'stats') {
+    app.innerHTML = renderArchiveList_(Array.isArray(data) ? data : cachedArchive);
+    return;
   }
-  document.querySelectorAll('.dock-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
+
+  let list = Array.isArray(data) ? data.slice() : [];
+
+  if (activeLeague !== 'ALL') {
+    list = list.filter(m => (m.league || '').trim() === activeLeague);
+  }
+
+  if (activeStatusFilter === 'AI_TOP') {
+    list = list.filter(m => String(m.prediction || '').includes('🟢') || String(m.prediction || '').includes('💎'));
+  } else if (activeStatusFilter === 'LIVE') {
+    list = list.filter(m => String(m.status || m.result || '').includes('Live'));
+  } else if (activeStatusFilter === 'UPCOMING') {
+    list = list.filter(m => !String(m.status || m.result || '').includes('Live') && !String(m.status || m.result || '').includes('Зашёл') && !String(m.status || m.result || '').includes('Не зашёл') && !String(m.status || m.result || '').includes('Возврат'));
+  } else if (activeStatusFilter === 'VALUE') {
+    list = list.filter(m => String(m.prediction || '').includes('💎') || String(m.prediction || '').includes('Прогруз'));
+  }
+
+  if (currentSearch) {
+    list = list.filter(m => (m.home || '').toLowerCase().includes(currentSearch) || (m.away || '').toLowerCase().includes(currentSearch));
+  }
+
+  if (!list.length) {
+    app.innerHTML = '<div class="state-empty">На сегодня нет матчей по выбранному фильтру.</div>';
+    return;
+  }
+
+  list.sort((a, b) => {
+    if (currentSort === 'AI_PRIORITY') {
+      const pAiA = getAiPriority_(a.prediction);
+      const pAiB = getAiPriority_(b.prediction);
+      if (pAiB !== pAiA) return pAiB - pAiA;
+      return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
+    }
+    if (currentSort === 'PROB') return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
+    if (currentSort === 'ODD') return (parseFloat(b.odd) || 0) - (parseFloat(a.odd) || 0);
+    if (currentSort === 'TIME') return String(a.time || '').localeCompare(String(b.time || ''));
+    return 0;
   });
-  fetchData(false);
+
+  app.innerHTML = list.map(m => {
+    const prob = parseInt(m.probability) || 60;
+    const predStr = String(m.prediction || '');
+    const statusStr = String(m.status || m.result || '');
+    const isLive = statusStr.includes('Live');
+    const isWon = statusStr.includes('Зашёл');
+    const isPush = statusStr.includes('Возврат') || statusStr.includes('♻️');
+    const isLost = !isWon && !isPush && statusStr.includes('Не зашёл');
+    const isDiamond = predStr.includes('💎') || Boolean(m.isDiamond);
+    const hasDrop = predStr.includes('📉') || predStr.includes('Прогруз');
+    const isAiGreen = predStr.includes('🟢');
+    const isAiRed = predStr.includes('🔴') || predStr.includes('НЕ ВЕРИТ');
+    const isAiYellow = !isDiamond && !isAiGreen && !isAiRed && (predStr.includes('🟡') || predStr.includes('СТРАХОВКА'));
+
+    const aiComment = extractAiComment_(predStr);
+    const outcome = estimateOutcome(prob);
+
+    const centerBox = (isLive || (m.score !== undefined && m.score !== '' && m.score !== '—'))
+      ? `<div class="match-indicator live">${esc(m.score || '0:0')}</div>`
+      : `<div class="match-indicator">${esc(m.time || '18:00')}</div>`;
+
+    let kefDisplay = esc(m.odd || '1.80');
+    const oddNum = parseFloat(m.odd);
+    const openNum = parseFloat(m.openOdd);
+    if (isFinite(openNum) && isFinite(oddNum) && openNum > oddNum) {
+      kefDisplay = `${esc(m.openOdd)} ➔ ${esc(m.odd)} <span class="kef-drop-arrow">📉</span>`;
+    }
+
+    return `
+      <div class="match-card ${isWon || isLost ? 'finished' : ''} ${(isAiGreen || isDiamond) ? 'ai-green' : (isAiRed ? 'ai-red' : '')}">
+        <div class="card-top">
+          <span class="league-label">${esc(m.league || 'Турнир')} · xG ${esc(m.totalDisplay || '2.5')}</span>
+          <div class="badges-group">
+            ${isLive ? '<span class="badge-tag badge-live">🔴 LIVE</span>' : ''}
+            ${isWon ? '<span class="badge-tag badge-won">✅ ЗАШЁЛ</span>' : ''}
+            ${isPush ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>' : ''}
+            ${isLost ? '<span class="badge-tag badge-drop">❌ МИМО</span>' : ''}
+            ${isDiamond ? '<span class="badge-tag badge-ai-green">💎 АЛМАЗ 3/3</span>' : (isAiGreen ? '<span class="badge-tag badge-ai-green">🟢 ИИ ЗА</span>' : '')}
+            ${isAiYellow ? '<span class="badge-tag badge-ai-yellow">🟡 СТРАХОВКА</span>' : ''}
+            ${isAiRed ? '<span class="badge-tag badge-ai-red">🔴 ПРОПУСК</span>' : ''}
+            ${hasDrop ? '<span class="badge-tag badge-drop">📉 ПРОГРУЗ</span>' : ''}
+          </div>
+        </div>
+        <div class="teams-matchup">
+          <div class="team-name home">${esc(m.home)}</div>
+          ${centerBox}
+          <div class="team-name away">${esc(m.away)}</div>
+        </div>
+
+        <div class="outcome-row">
+          <span class="outcome-label">Прогноз на исход (1X2):</span>
+          <span class="outcome-val">${esc(m.outcome || outcome.text)}</span>
+        </div>
+
+        ${aiComment ? `<div class="ai-comment-box">🤖 ${esc(aiComment)}</div>` : ''}
+        <div class="prob-meter">
+          <div class="prob-meta">
+            <span>Вероятность ТБ 2.5 ${esc(m.stars || '⭐⭐⭐')}</span>
+            <span style="color:var(--neon-mint); font-family:'JetBrains Mono';">${prob}%</span>
+          </div>
+          <div class="prob-meter-bg">
+            <div class="prob-meter-fill" style="width: ${Math.max(0, Math.min(100, prob))}%;"></div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="kef-stack">
+            <span class="kef-caption">КЭФ:</span>
+            <span class="kef-figure">${kefDisplay}</span>
+          </div>
+          <div class="actions-cluster">
+            <button class="btn-icon-share"
+              data-home="${esc(m.home)}"
+              data-away="${esc(m.away)}"
+              data-odd="${esc(m.odd || '1.80')}"
+              data-prob="${prob}"
+              onclick="sharePredictionFromBtn(this)"
+              title="Поделиться">
+              <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </button>
+            <a href="${REF_LINK}" target="_blank" rel="noopener" class="btn-bet-ref">Ставка</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-window.addEventListener('load', () => {
-  fetchData(true);
-});
+fetchData(true);
 </script>
 </body>
 </html>
