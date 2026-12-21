@@ -11,9 +11,9 @@
 <style>
   :root {
     --bg-base: #030712;
-    --bg-surface: rgba(15, 23, 42, 0.85);
-    --border-subtle: rgba(255, 255, 255, 0.07);
-    --border-focus: rgba(0, 245, 155, 0.4);
+    --bg-surface: rgba(15, 23, 42, 0.88);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-focus: rgba(0, 245, 155, 0.45);
 
     --text-primary: #F9FAFB;
     --text-muted: #9CA3AF;
@@ -23,7 +23,7 @@
     --neon-gold: #F59E0B;
     --neon-rose: #F43F5E;
 
-    --radius-card: 22px;
+    --radius-card: 20px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -33,7 +33,7 @@
     background-color: var(--bg-base);
     color: var(--text-primary);
     min-height: 100vh;
-    padding-bottom: 105px;
+    padding-bottom: 106px;
     background-image:
       radial-gradient(circle at 10% 0%, rgba(0, 245, 155, 0.08) 0%, transparent 50%),
       radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.06) 0%, transparent 45%);
@@ -43,10 +43,10 @@
   #loader {
     position: fixed; inset: 0; background: var(--bg-base);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 12px; z-index: 9999; transition: opacity 0.3s ease;
+    gap: 12px; z-index: 9999; transition: opacity 0.25s ease;
   }
   .ring-loader {
-    width: 42px; height: 42px; border: 3px solid rgba(0, 245, 155, 0.15);
+    width: 40px; height: 40px; border: 3px solid rgba(0, 245, 155, 0.16);
     border-top-color: var(--neon-mint); border-radius: 50%;
     animation: spin 0.75s linear infinite;
   }
@@ -56,7 +56,7 @@
   .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
   .badge-ai {
     display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800;
-    color: var(--neon-mint); background: rgba(0, 245, 155, 0.08); padding: 5px 12px;
+    color: var(--neon-mint); background: rgba(0, 245, 155, 0.09); padding: 5px 12px;
     border-radius: 100px; border: 1px solid rgba(0, 245, 155, 0.25);
   }
   .pulse-dot { width: 6px; height: 6px; background: var(--neon-mint); border-radius: 50%; box-shadow: 0 0 10px var(--neon-mint); }
@@ -65,33 +65,27 @@
   .btn-header-act {
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
     color: var(--text-primary); padding: 6px 10px; border-radius: 12px; font-size: 11px;
-    font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     text-decoration: none;
   }
   .btn-header-act:active { transform: scale(0.95); }
 
   h1 {
-    font-size: 24px; font-weight: 900; letter-spacing: -0.5px;
+    font-size: 23px; font-weight: 900; letter-spacing: -0.4px;
     background: linear-gradient(135deg, #FFF 40%, var(--neon-mint) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
   .meta-bar {
-    padding: 0 16px 8px;
-    font-size: 10px;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+    padding: 0 16px 8px; font-size: 10px; color: var(--text-muted);
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
   .stats-hud {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    margin: 4px 16px 12px; padding: 12px 8px;
+    margin: 4px 16px 10px; padding: 12px 8px;
     background: var(--bg-surface); backdrop-filter: blur(16px);
     border: 1px solid var(--border-subtle); border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
   }
   .hud-col { text-align: center; }
   .hud-num { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; }
@@ -112,28 +106,24 @@
     color: var(--text-muted); border-radius: 12px; padding: 0 12px; font-size: 11px;
     font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   }
-  .sort-toggle-btn.active { color: var(--neon-mint); border-color: var(--neon-mint); }
 
-  .status-chips-bar { display: flex; gap: 6px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; }
-  .status-chips-bar::-webkit-scrollbar { display: none; }
-  .status-chip {
+  .status-chips-bar, .league-scroll {
+    display: flex; gap: 6px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none;
+  }
+  .status-chips-bar::-webkit-scrollbar, .league-scroll::-webkit-scrollbar { display: none; }
+
+  .status-chip, .pill-chip {
     flex-shrink: 0; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
     color: var(--text-muted); padding: 5px 12px; border-radius: 100px; font-size: 10px;
-    font-weight: 800; cursor: pointer; text-transform: uppercase;
+    font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   }
-  .status-chip.active { background: rgba(0, 245, 155, 0.12); color: var(--neon-mint); border-color: var(--neon-mint); }
-
-  .league-scroll { display: flex; gap: 6px; padding: 0 16px 14px; overflow-x: auto; scrollbar-width: none; }
-  .league-scroll::-webkit-scrollbar { display: none; }
-  .pill-chip {
-    flex-shrink: 0; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
-    color: var(--text-muted); padding: 6px 12px; border-radius: 100px; font-size: 11px;
-    font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  .status-chip.active, .pill-chip.active {
+    background: rgba(0, 245, 155, 0.12); border-color: var(--neon-mint); color: var(--neon-mint);
   }
   .pill-chip .count {
-    background: rgba(255, 255, 255, 0.08); font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 10px; font-family: 'JetBrains Mono', monospace;
+    background: rgba(255, 255, 255, 0.08); font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
   }
-  .pill-chip.active { background: rgba(0, 245, 155, 0.12); border-color: var(--neon-mint); color: var(--neon-mint); }
   .pill-chip.active .count { background: var(--neon-mint); color: #030712; }
 
   main { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -141,26 +131,23 @@
   .match-card {
     background: var(--bg-surface); backdrop-filter: blur(16px);
     border: 1px solid var(--border-subtle); border-radius: var(--radius-card);
-    padding: 16px; position: relative; overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    animation: fadeIn 0.3s ease;
+    padding: 15px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
+  .match-card.ai-diamond { border-color: rgba(6, 182, 212, 0.45); }
   .match-card.ai-green { border-color: rgba(0, 245, 155, 0.35); }
-  .match-card.ai-red { border-color: rgba(244, 63, 94, 0.3); }
+  .match-card.ai-skip { border-color: rgba(244, 63, 94, 0.32); }
 
-  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
   .league-label { font-size: 11px; font-weight: 700; color: var(--text-muted); background: rgba(255, 255, 255, 0.04); padding: 4px 10px; border-radius: 8px; }
   .badges-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
-  .badge-tag { font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.3px; }
-  .badge-drop { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--neon-rose); }
-  .badge-push { background: rgba(156, 163, 175, 0.14); border: 1px solid rgba(156, 163, 175, 0.3); color: #D1D5DB; }
+  .badge-tag { font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+  .badge-win { background: rgba(0, 245, 155, 0.15); border: 1px solid rgba(0, 245, 155, 0.35); color: var(--neon-mint); }
+  .badge-loss { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.35); color: var(--neon-rose); }
+  .badge-push { background: rgba(156, 163, 175, 0.16); border: 1px solid rgba(156, 163, 175, 0.35); color: #E5E7EB; }
+  .badge-noscore { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--neon-gold); }
   .badge-live { background: rgba(244, 63, 94, 0.18); border: 1px solid var(--neon-rose); color: var(--neon-rose); }
-  .badge-won { background: rgba(0, 245, 155, 0.15); border: 1px solid rgba(0, 245, 155, 0.3); color: var(--neon-mint); }
-  .badge-ai-green { background: rgba(0, 245, 155, 0.15); border: 1px solid rgba(0, 245, 155, 0.3); color: var(--neon-mint); }
-  .badge-ai-yellow { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--neon-gold); }
-  .badge-ai-red { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--neon-rose); }
+  .badge-cyan { background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.35); color: var(--neon-cyan); }
+  .badge-gold { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--neon-gold); }
 
   .teams-matchup { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
   .team-name { font-size: 13px; font-weight: 800; line-height: 1.25; }
@@ -171,62 +158,63 @@
     padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle); color: var(--text-primary); text-align: center;
   }
-  .match-indicator.live { color: var(--neon-mint); border-color: rgba(0,245,155,0.4); background: rgba(0, 245, 155, 0.1); }
+  .match-indicator.live { color: var(--neon-mint); border-color: rgba(0, 245, 155, 0.4); background: rgba(0, 245, 155, 0.1); }
 
-  .outcome-row {
-    display: flex; justify-content: space-between; align-items: center;
+  .intel-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  .intel-cell {
     background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 6px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700;
+    border-radius: 10px; padding: 7px 9px; font-size: 10px; line-height: 1.3;
   }
-  .outcome-label { color: var(--text-muted); }
-  .outcome-val { font-family: 'JetBrains Mono', monospace; font-weight: 900; color: var(--neon-cyan); }
+  .intel-k { color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 2px; }
+  .intel-v { color: var(--text-primary); font-weight: 800; }
+  .line-down { color: var(--neon-mint); }
+  .line-up { color: var(--neon-rose); }
+  .line-flat { color: var(--text-muted); }
 
-  .ai-comment-box {
-    font-size: 11px; color: #D1D5DB; background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid var(--neon-mint); padding: 6px 10px; border-radius: 6px;
-    margin-bottom: 12px; line-height: 1.35;
+  .breakdown-box {
+    background: rgba(255, 255, 255, 0.025); border-left: 2px solid var(--neon-cyan);
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 11px; line-height: 1.4; color: #D1D5DB;
   }
+  .breakdown-box details { margin-top: 6px; }
+  .breakdown-box summary { cursor: pointer; font-size: 10px; font-weight: 800; color: var(--neon-mint); }
+  .breakdown-lines { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--text-muted); }
+  .breakdown-lines b { color: var(--text-primary); }
 
-  .prob-meter { margin-bottom: 14px; }
+  .prob-meter { margin-bottom: 12px; }
   .prob-meta { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: var(--text-muted); margin-bottom: 5px; }
   .prob-meter-bg { height: 5px; background: rgba(255, 255, 255, 0.06); border-radius: 100px; overflow: hidden; }
   .prob-meter-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #059669, var(--neon-mint)); }
 
-  .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
-  .kef-stack { display: flex; align-items: baseline; gap: 6px; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-subtle); gap: 8px; }
+  .kef-stack { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .kef-caption { font-size: 10px; font-weight: 800; color: var(--text-muted); }
-  .kef-figure { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 900; color: var(--neon-mint); }
-  .kef-drop-arrow { font-size: 10px; color: var(--neon-rose); font-family: 'JetBrains Mono'; font-weight: 800; }
+  .kef-figure { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 900; color: var(--neon-mint); }
+  .market-pill { font-size: 10px; font-weight: 800; color: var(--neon-cyan); background: rgba(6, 182, 212, 0.12); padding: 2px 7px; border-radius: 6px; }
 
   .actions-cluster { display: flex; gap: 8px; align-items: center; }
   .btn-bet-ref {
     background: linear-gradient(135deg, var(--neon-mint), #00c77b); color: #030712; font-size: 11px;
-    font-weight: 900; padding: 7px 14px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; gap: 4px;
-    box-shadow: 0 4px 16px rgba(0, 245, 155, 0.25);
+    font-weight: 900; padding: 7px 13px; border-radius: 10px; text-decoration: none;
   }
-  .btn-bet-ref:active { transform: scale(0.95); }
-
   .btn-icon-share {
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); color: var(--text-muted);
     width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .btn-icon-share svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
-  .btn-icon-share:active { transform: scale(0.92); color: var(--neon-mint); }
 
   .express-ticket {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(3, 7, 18, 0.98));
-    border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 24px; padding: 20px;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(3, 7, 18, 0.99));
+    border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 22px; padding: 18px;
   }
-  .ticket-top { text-align: center; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); padding-bottom: 14px; }
-  .ticket-kef-hero { font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 900; color: #fff; }
-  .ticket-leg { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+  .ticket-top { text-align: center; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); padding-bottom: 12px; }
+  .ticket-kef-hero { font-family: 'JetBrains Mono', monospace; font-size: 38px; font-weight: 900; color: #fff; }
+  .ticket-leg { padding: 11px 0; border-bottom: 1px solid var(--border-subtle); }
   .ticket-leg-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
   .ticket-leg-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
 
-  .calc-payout-box {
-    margin: 14px 0; background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 14px; border: 1px solid var(--border-subtle);
-  }
+  .calc-payout-box { margin: 12px 0; background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 14px; border: 1px solid var(--border-subtle); }
   .payout-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .chip-amount {
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); color: #fff;
@@ -234,9 +222,15 @@
   }
   .chip-amount.active { background: var(--neon-mint); color: #030712; border-color: var(--neon-mint); }
 
+  .archive-summary-bar {
+    background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+    padding: 12px; font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+  }
+  .archive-summary-bar b { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+
   .dock-nav {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(3, 7, 18, 0.95); backdrop-filter: blur(20px);
+    background: rgba(3, 7, 18, 0.96); backdrop-filter: blur(20px);
     border-top: 1px solid var(--border-subtle); display: flex; padding: 8px 12px 24px; z-index: 100;
   }
   .dock-btn {
@@ -250,14 +244,14 @@
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-100px);
     background: #111827; border: 1px solid var(--neon-mint); color: #fff;
     padding: 9px 20px; border-radius: 100px; font-size: 11px; font-weight: 800;
-    z-index: 10000; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10000; transition: transform 0.25s ease;
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
-  .state-empty { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
-  .state-diag { margin-top: 10px; font-size: 11px; color: #6B7280; font-family: 'JetBrains Mono', monospace; }
+  .state-empty { text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+  .state-diag { margin-top: 10px; font-size: 10px; color: #6B7280; font-family: 'JetBrains Mono', monospace; word-break: break-word; }
   .btn-diag-reset {
-    margin-top: 14px; background: rgba(0, 245, 155, 0.12); border: 1px solid var(--neon-mint);
+    margin-top: 12px; background: rgba(0, 245, 155, 0.12); border: 1px solid var(--neon-mint);
     color: var(--neon-mint); padding: 8px 14px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
   }
 </style>
@@ -266,14 +260,14 @@
 
 <div id="loader">
   <div class="ring-loader"></div>
-  <div style="font-size: 11px; font-weight: 800; color: var(--text-muted);">ЗАГРУЗКА AI-ПРОГНОЗОВ...</div>
+  <div style="font-size: 11px; font-weight: 800; color: var(--text-muted);">СИНХРОНИЗАЦИЯ T-15 / T-13...</div>
 </div>
 
 <div id="toast">✅ Скопировано в буфер!</div>
 
 <header>
   <div class="top-meta">
-    <div class="badge-ai"><div class="pulse-dot"></div> AI PREDICTION HUB</div>
+    <div class="badge-ai"><div class="pulse-dot"></div> T-15 / T-13 INTEL HUB</div>
     <div class="header-actions">
       <button class="btn-header-act" onclick="fetchData(true)" title="Обновить">🔄</button>
       <a href="https://baltbet.ru/account/register?refpromo=1221753" target="_blank" rel="noopener" class="btn-header-act" style="color: var(--neon-gold); border-color: rgba(245,158,11,0.3);">
@@ -312,19 +306,19 @@
 <div class="search-container" id="search-box-wrap">
   <div class="search-input-box">
     <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" class="search-input" id="match-search" placeholder="Поиск по команде..." oninput="handleSearch(this.value)">
+    <input type="text" class="search-input" id="match-search" placeholder="Поиск по команде или лиге..." oninput="handleSearch(this.value)">
   </div>
   <button class="sort-toggle-btn" id="sort-btn" onclick="toggleSort()">
-    <span id="sort-label">🤖 ИИ + %</span>
+    <span id="sort-label">💎 Грейд + %</span>
   </button>
 </div>
 
 <div class="status-chips-bar" id="status-chips-wrap">
   <button class="status-chip active" data-status="ALL" onclick="setStatusFilter('ALL')">Все</button>
-  <button class="status-chip" data-status="AI_TOP" onclick="setStatusFilter('AI_TOP')">💎/🟢 ИИ За</button>
+  <button class="status-chip" data-status="READY" onclick="setStatusFilter('READY')">💎/🟢 В работу</button>
+  <button class="status-chip" data-status="ALT" onclick="setStatusFilter('ALT')">🔀 Альтернатива</button>
   <button class="status-chip" data-status="LIVE" onclick="setStatusFilter('LIVE')">🔴 Live</button>
-  <button class="status-chip" data-status="UPCOMING" onclick="setStatusFilter('UPCOMING')">⏳ Скоро</button>
-  <button class="status-chip" data-status="VALUE" onclick="setStatusFilter('VALUE')">💎 Value</button>
+  <button class="status-chip" data-status="SKIP" onclick="setStatusFilter('SKIP')">⛔ Автобус / Pass</button>
 </div>
 
 <div class="league-scroll" id="leagues-container">
@@ -358,8 +352,9 @@ let cachedMatches = [];
 let cachedArchive = [];
 let activeLeague = 'ALL';
 let activeStatusFilter = 'ALL';
+let archiveFilter = 'ALL';
 let currentSearch = '';
-let currentSort = 'AI_PRIORITY';
+let currentSort = 'GRADE';
 let currentStake = 1000;
 let lastDiagInfo = '';
 
@@ -372,15 +367,12 @@ try {
     if (tg.setHeaderColor) tg.setHeaderColor('#030712');
     if (tg.setBackgroundColor) tg.setBackgroundColor('#030712');
   }
-} catch (e) { console.warn('Telegram WebApp init:', e); }
+} catch (e) {}
 
 function esc(s) {
   return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function triggerToast(text) {
@@ -392,37 +384,32 @@ function triggerToast(text) {
 
 function copyToClipboard(text) {
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text);
       triggerToast('📋 Скопировано в буфер!');
-      return true;
+      return;
     }
   } catch (e) {}
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    triggerToast('📋 Скопировано!');
-    return true;
-  } catch (e) {
-    triggerToast('⚠️ Не удалось скопировать');
-    return false;
-  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  triggerToast('📋 Скопировано!');
 }
 
 async function sharePredictionFromBtn(btn) {
   if (tg) tg.HapticFeedback?.impactOccurred('light');
-  const home = btn.dataset.home || '';
-  const away = btn.dataset.away || '';
-  const odd = btn.dataset.odd || '1.80';
-  const prob = btn.dataset.prob || '60';
-  const text = `⚽ ${home} — ${away}\n🎯 Прогноз: Тотал Больше 2.5\n📊 Вероятность: ${prob}% | Кэф: ${odd}\n\nСмотри в TOTAL 2.5 PRO:`;
+  const text = [
+    `⚽ ${btn.dataset.home} — ${btn.dataset.away}`,
+    `🎯 Рынок: ${btn.dataset.market} | Кэф: ${btn.dataset.odd}`,
+    `📉 Линия T-15: ${btn.dataset.line || '—'}`,
+    `🤖 Вердикт: ${btn.dataset.grade || '—'} (${btn.dataset.prob || '60'}%)`
+  ].join('\n');
 
   if (navigator.share) {
-    try { await navigator.share({ title: `${home} — ${away}`, text, url: APP_SHARE_URL }); return; } catch(e){}
+    try { await navigator.share({ title: `${btn.dataset.home} — ${btn.dataset.away}`, text, url: APP_SHARE_URL }); return; } catch(e){}
   }
   if (tg?.openTelegramLink) {
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(text)}`);
@@ -433,7 +420,7 @@ async function sharePredictionFromBtn(btn) {
 
 async function shareApp() {
   if (tg) tg.HapticFeedback?.impactOccurred('medium');
-  const text = '🔥 Рекомендую приложение с математической и ИИ-аналитикой на ТБ 2.5:';
+  const text = '🔥 Двухэтапный разбор ТБ 2.5 (проверка T-15: схемы, составы, погода и линия):';
   if (navigator.share) {
     try { await navigator.share({ title: 'TOTAL 2.5 PRO', text, url: APP_SHARE_URL }); return; } catch(e){}
   }
@@ -451,31 +438,97 @@ function hideLoader() {
   setTimeout(() => { try { l.remove(); } catch(e){} }, 250);
 }
 
+function parseOdd_(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = parseFloat(String(val).replace(',', '.').replace(/[^\d.]/g, ''));
+  return (isFinite(n) && n > 1.05 && n < 25) ? n : null;
+}
+
 function normalizeMatchItem_(raw) {
-  if (Array.isArray(raw)) {
-    const isB6 = String(raw[6] || '').includes(':') || String(raw[10] || '').includes('ТБ 2.5') || String(raw[10] || '').includes('ТМ 2.5');
-    return {
-      home: isB6 ? raw[3] : raw[1],
-      away: isB6 ? raw[4] : raw[2],
-      league: isB6 ? raw[5] : raw[7],
-      time: raw[2] || raw[9] || '',
-      score: isB6 ? raw[6] : raw[11],
-      status: isB6 ? raw[10] : raw[13],
-      result: isB6 ? raw[10] : raw[13],
-      totalDisplay: isB6 ? raw[7] : raw[3],
-      probability: raw[4] || 60,
-      prediction: raw[6] || '',
-      odd: raw[15] || '1.80'
-    };
+  const m = Array.isArray(raw) ? {
+    home: raw[1], away: raw[2], totalDisplay: raw[3], probability: raw[4],
+    prediction: raw[6], league: raw[7], time: raw[9], score: raw[11],
+    status: raw[13], odd: raw[15]
+  } : (raw || {});
+
+  const oddNum = parseOdd_(m.odd ?? m.kef ?? m.price);
+  const openOddNum = parseOdd_(m.openOdd ?? m.oddT60 ?? m.prevOdd);
+  const t15OddNum = parseOdd_(m.oddT15 ?? m.currentOdd ?? oddNum);
+
+  let lineDelta = m.lineDelta || '';
+  let lineDir = 'FLAT';
+  if (openOddNum && (t15OddNum || oddNum)) {
+    const curr = t15OddNum || oddNum;
+    const diff = curr - openOddNum;
+    if (diff <= -0.04) { lineDir = 'DOWN'; lineDelta = `${openOddNum.toFixed(2)} → ${curr.toFixed(2)} (вниз)`; }
+    else if (diff >= 0.04) { lineDir = 'UP'; lineDelta = `${openOddNum.toFixed(2)} → ${curr.toFixed(2)} (вверх)`; }
+    else { lineDir = 'FLAT'; lineDelta = `${openOddNum.toFixed(2)} → ${curr.toFixed(2)} (флэт)`; }
+  } else if (m.lineMove) {
+    lineDelta = String(m.lineMove);
+    if (lineDelta.includes('↓') || lineDelta.toLowerCase().includes('вниз')) lineDir = 'DOWN';
+    else if (lineDelta.includes('↑') || lineDelta.toLowerCase().includes('вверх')) lineDir = 'UP';
   }
-  return raw || {};
+
+  const predStr = String(m.prediction || '');
+  const isBusRisk = Boolean(m.busRisk) || /автобус|5-4-1|5-3-2|низкий блок/i.test(predStr + ' ' + (m.formations || ''));
+  const isSkip = Boolean(m.skip) || /skip|no bet|пропуск|не верит/i.test(predStr + ' ' + (m.grade || ''));
+
+  let grade = m.grade || '';
+  if (!grade) {
+    if (isSkip) grade = 'SKIP';
+    else if (predStr.includes('💎') || m.isDiamond) grade = 'DIAMOND';
+    else if (predStr.includes('🟢')) grade = 'GO';
+    else if (isBusRisk || lineDir === 'UP') grade = 'ALT';
+    else grade = 'HOLD';
+  }
+
+  const market = m.market || (grade === 'SKIP' ? 'NO BET' : (grade === 'ALT' ? 'ТБ 2.0 / ОЗ' : 'ТБ 2.5'));
+
+  const scoreRaw = String(m.score ?? '').trim();
+  const hasScore = /^\d+\s*[:\-]\s*\d+$/.test(scoreRaw);
+  const statusRaw = String(m.status || m.result || '').trim();
+
+  let settleType = 'PENDING';
+  if (hasScore) {
+    if (/возврат|push|♻️/i.test(statusRaw)) settleType = 'PUSH';
+    else if (/не заш|мим|loss|❌/i.test(statusRaw)) settleType = 'LOSS';
+    else if (/заш|win|✅/i.test(statusRaw)) settleType = 'WIN';
+    else settleType = 'SETTLED';
+  } else if (/заверш|архив|settled|заш|не заш|мим|возврат|❌|✅|♻️/i.test(statusRaw)) {
+    settleType = 'NO_SCORE';
+  }
+
+  return {
+    home: String(m.home || '').trim(),
+    away: String(m.away || '').trim(),
+    league: String(m.league || 'Лига').trim(),
+    time: String(m.time || m.dateMsk || '—').trim(),
+    score: hasScore ? scoreRaw.replace(/\s*-\s*/, ':') : '—',
+    hasScore,
+    settleType,
+    status: statusRaw || (hasScore ? 'Завершён' : 'Ожидается'),
+    totalDisplay: String(m.totalDisplay || m.xg || '2.50'),
+    probability: Math.max(0, Math.min(100, parseInt(m.probability ?? m.prob ?? 60, 10) || 60)),
+    odd: oddNum ? oddNum.toFixed(2) : null,
+    oddNum,
+    lineDelta: lineDelta || (oddNum ? `${oddNum.toFixed(2)} (срез T-15)` : 'нет линии'),
+    lineDir,
+    formations: m.formations || m.lineups || 'данных нет',
+    injuries: m.injuries || 'данных нет',
+    weather: m.weather || 'данных нет',
+    contextNote: m.context || m.motivation || 'мотивация и календарь проверяются',
+    claudeAudit: m.claudeAudit || m.aiAudit || '',
+    comment: m.comment || predStr || '',
+    market,
+    grade,
+    isBusRisk,
+    isSkip
+  };
 }
 
 function switchView(tab) {
   activeTab = tab;
-  document.querySelectorAll('.dock-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
-  });
+  document.querySelectorAll('.dock-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
   fetchData(false);
 }
 
@@ -496,29 +549,23 @@ async function fetchData(forceRefresh) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
 
-    if (json?.cutoffDate) {
-      document.getElementById('meta-cutoff').textContent = `База с ${json.cutoffDate}`;
-    }
-    if (json?.updatedAtMsk) {
-      document.getElementById('meta-updated').textContent = `Обновлено: ${json.updatedAtMsk} МСК`;
-    }
+    if (json?.cutoffDate) document.getElementById('meta-cutoff').textContent = `База с ${json.cutoffDate}`;
+    if (json?.updatedAtMsk) document.getElementById('meta-updated').textContent = `Обновлено: ${json.updatedAtMsk} МСК`;
 
-    const rawList = Array.isArray(json?.items) ? json.items : (Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []));
-    const normalized = rawList.map(normalizeMatchItem_);
-    lastDiagInfo = `action=${action} | ok=${Boolean(json?.ok)} | count=${normalized.length}`;
-
-    if (json?.hud) {
-      if (json.hud.winrate) document.getElementById('hud-winrate').textContent = json.hud.winrate;
-      if (json.hud.roi) document.getElementById('hud-roi').textContent = json.hud.roi;
-    }
+    const rawList = Array.isArray(json?.items) ? json.items : (Array.isArray(json?.data) ? json.data : []);
+    const normalized = rawList.map(normalizeMatchItem_).filter(x => x.home && x.away);
+    lastDiagInfo = `action=${action} | ok=${Boolean(json?.ok)} | raw=${rawList.length} | valid=${normalized.length}`;
 
     if (activeTab === 'stats') {
       cachedArchive = normalized;
-      updateArchiveHud_(normalized);
+      applyHonestArchiveHud_(normalized, json?.hud);
       renderView(normalized);
     } else {
       cachedMatches = normalized;
-      renderHUD(normalized, json?.hud);
+      document.getElementById('hud-matches').textContent = normalized.length;
+      document.getElementById('hud-live').textContent = normalized.filter(m => /live/i.test(m.status)).length;
+      if (json?.hud?.winrate) document.getElementById('hud-winrate').textContent = json.hud.winrate;
+      if (json?.hud?.roi) document.getElementById('hud-roi').textContent = json.hud.roi;
       renderLeagues(normalized);
       renderView(activeTab === 'express' ? generateClientExpress(normalized) : normalized);
     }
@@ -527,186 +574,109 @@ async function fetchData(forceRefresh) {
     lastDiagInfo = `fetch_error=${e.message}`;
     app.innerHTML = `
       <div class="state-empty">
-        ⚠️ Не удалось связаться с базой. Проверьте развёртывание веб-приложения.
+        ⚠️ Не удалось связаться с API.
         <div class="state-diag">${esc(lastDiagInfo)}</div>
-        <button class="btn-diag-reset" onclick="fetchData(true)">Повторить запрос</button>
+        <button class="btn-diag-reset" onclick="fetchData(true)">Повторить</button>
       </div>
     `;
     hideLoader();
   }
 }
 
-function updateArchiveHud_(rows) {
-  let wins = 0, losses = 0;
+function applyHonestArchiveHud_(rows, serverHud) {
+  let wins = 0, losses = 0, pushes = 0, noScore = 0, profit = 0, stakeSum = 0;
   rows.forEach(r => {
-    const st = String(r.status || r.result || '');
-    if (st.includes('Зашёл') || st.includes('✅')) wins++;
-    else if (st.includes('Не зашёл') || st.includes('❌')) losses++;
+    if (r.settleType === 'WIN') {
+      wins++;
+      if (r.oddNum) { profit += (r.oddNum - 1); stakeSum += 1; }
+    } else if (r.settleType === 'LOSS') {
+      losses++;
+      if (r.oddNum) { profit -= 1; stakeSum += 1; }
+    } else if (r.settleType === 'PUSH') {
+      pushes++;
+    } else {
+      noScore++;
+    }
   });
   const denom = wins + losses;
-  if (denom > 0) {
-    document.getElementById('hud-winrate').textContent = Math.round((wins / denom) * 100) + '%';
-  }
+  document.getElementById('hud-winrate').textContent = denom > 0 ? `${Math.round((wins / denom) * 100)}%` : '—';
+  document.getElementById('hud-roi').textContent = stakeSum > 0 ? `${((profit / stakeSum) * 100).toFixed(1)}%` : (serverHud?.roi || '—');
+  if (noScore > 0) lastDiagInfo += ` | no_score=${noScore} | push=${pushes}`;
 }
 
 function generateClientExpress(matches) {
-  const valid = matches.filter(m => {
-    const st = String(m.status || m.result || '');
-    const pr = String(m.prediction || '');
-    const isPending = st.includes('Ожидание') || st.includes('Ожидается') || st.includes('Live') || !st;
-    const isAiOk = !pr.includes('🔴') && !pr.includes('НЕ ВЕРИТ');
-    const odd = parseFloat(m.odd || 1.6);
-    return isPending && isAiOk && odd >= 1.35 && odd <= 2.35;
-  });
+  const pool = matches.filter(m =>
+    !m.isSkip &&
+    !m.isBusRisk &&
+    m.lineDir !== 'UP' &&
+    m.oddNum &&
+    m.oddNum >= 1.35 &&
+    m.oddNum <= 2.35 &&
+    (m.grade === 'DIAMOND' || m.grade === 'GO' || m.probability >= 64)
+  );
 
-  valid.sort((a, b) => {
-    const pDiff = getAiPriority_(b.prediction) - getAiPriority_(a.prediction);
-    if (pDiff !== 0) return pDiff;
-    return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
-  });
+  pool.sort((a, b) => (gradeScore_(b.grade) - gradeScore_(a.grade)) || (b.probability - a.probability));
 
   const selected = [];
-  const usedLeagues = new Set();
-  for (const m of valid) {
-    if (!usedLeagues.has(m.league)) {
-      selected.push(m);
-      usedLeagues.add(m.league);
-    }
-    if (selected.length >= 2) break;
-  }
-  if (selected.length < 2) {
-    for (const m of valid) {
-      if (!selected.includes(m)) selected.push(m);
-      if (selected.length >= 2) break;
-    }
+  const leagues = new Set();
+  for (const m of pool) {
+    if (!leagues.has(m.league)) { selected.push(m); leagues.add(m.league); }
+    if (selected.length === 2) break;
   }
   return { matches: selected };
 }
 
-function renderHUD(matches, hud) {
-  document.getElementById('hud-matches').textContent = (hud && typeof hud.matches === 'number') ? hud.matches : (matches.length || 0);
-  let liveCount = 0;
-  matches.forEach(m => {
-    if (String(m.status || m.result || '').includes('Live')) liveCount++;
-  });
-  document.getElementById('hud-live').textContent = (hud && typeof hud.live === 'number') ? hud.live : liveCount;
+function gradeScore_(g) {
+  return g === 'DIAMOND' ? 4 : g === 'GO' ? 3 : g === 'ALT' ? 2 : g === 'HOLD' ? 1 : 0;
 }
 
 function renderLeagues(matches) {
   const container = document.getElementById('leagues-container');
   const map = new Map();
-  matches.forEach(m => {
-    const lg = (m.league || 'Лига').trim();
-    map.set(lg, (map.get(lg) || 0) + 1);
-  });
+  matches.forEach(m => map.set(m.league, (map.get(m.league) || 0) + 1));
 
-  let html = `<button class="pill-chip ${activeLeague === 'ALL' ? 'active' : ''}" data-league="ALL" onclick="selectLeague('ALL')">Все лиги <span class="count">${matches.length}</span></button>`;
-  map.forEach((count, lg) => {
-    html += `<button class="pill-chip ${activeLeague === lg ? 'active' : ''}" data-league="${esc(lg)}" onclick="selectLeague(this.dataset.league)">${esc(lg)} <span class="count">${count}</span></button>`;
+  let html = `<button class="pill-chip ${activeLeague === 'ALL' ? 'active' : ''}" onclick="selectLeague('ALL')">Все лиги <span class="count">${matches.length}</span></button>`;
+  map.forEach((cnt, lg) => {
+    html += `<button class="pill-chip ${activeLeague === lg ? 'active' : ''}" data-lg="${esc(lg)}" onclick="selectLeague(this.dataset.lg)">${esc(lg)} <span class="count">${cnt}</span></button>`;
   });
   container.innerHTML = html;
 }
 
-function selectLeague(lg) {
-  if (tg) tg.HapticFeedback?.selectionChanged();
-  activeLeague = lg;
-  renderLeagues(cachedMatches);
+function selectLeague(lg) { activeLeague = lg; renderLeagues(cachedMatches); renderView(cachedMatches); }
+function setStatusFilter(st) {
+  activeStatusFilter = st;
+  document.querySelectorAll('.status-chip').forEach(b => b.classList.toggle('active', b.dataset.status === st));
   renderView(cachedMatches);
 }
-
-function setStatusFilter(status) {
-  if (tg) tg.HapticFeedback?.selectionChanged();
-  activeStatusFilter = status;
-  document.querySelectorAll('.status-chip').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.status === status);
-  });
-  renderView(cachedMatches);
-}
-
 function resetFilters() {
-  activeLeague = 'ALL';
-  activeStatusFilter = 'ALL';
-  currentSearch = '';
-  const input = document.getElementById('match-search');
-  if (input) input.value = '';
-  document.querySelectorAll('.status-chip').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.status === 'ALL');
-  });
-  renderLeagues(cachedMatches);
-  renderView(cachedMatches);
+  activeLeague = 'ALL'; activeStatusFilter = 'ALL'; currentSearch = '';
+  const inp = document.getElementById('match-search');
+  if (inp) inp.value = '';
+  document.querySelectorAll('.status-chip').forEach(b => b.classList.toggle('active', b.dataset.status === 'ALL'));
+  renderLeagues(cachedMatches); renderView(cachedMatches);
 }
-
-function handleSearch(val) {
-  currentSearch = (val || '').toLowerCase().trim();
-  renderView(cachedMatches);
-}
-
+function handleSearch(val) { currentSearch = (val || '').toLowerCase().trim(); renderView(cachedMatches); }
 function toggleSort() {
-  if (tg) tg.HapticFeedback?.impactOccurred('light');
-  const label = document.getElementById('sort-label');
-  if (currentSort === 'AI_PRIORITY') { currentSort = 'PROB'; label.textContent = '⚡ Топ %'; }
-  else if (currentSort === 'PROB') { currentSort = 'TIME'; label.textContent = '⏰ По времени'; }
-  else if (currentSort === 'TIME') { currentSort = 'ODD'; label.textContent = '💰 По кэфу'; }
-  else { currentSort = 'AI_PRIORITY'; label.textContent = '🤖 ИИ + %'; }
+  const lbl = document.getElementById('sort-label');
+  if (currentSort === 'GRADE') { currentSort = 'PROB'; lbl.textContent = '⚡ Топ %'; }
+  else if (currentSort === 'PROB') { currentSort = 'ODD'; lbl.textContent = '💰 Кэф'; }
+  else if (currentSort === 'ODD') { currentSort = 'TIME'; lbl.textContent = '⏰ Время'; }
+  else { currentSort = 'GRADE'; lbl.textContent = '💎 Грейд + %'; }
   renderView(cachedMatches);
 }
-
-function getAiPriority_(pred) {
-  const s = String(pred || '');
-  if (s.includes('💎')) return 3;
-  if (s.includes('🟢')) return 2;
-  if (s.includes('🔴') || s.includes('НЕ ВЕРИТ')) return 0;
-  return 1;
-}
-
-function estimateOutcome(prob) {
-  const p = parseInt(prob) || 60;
-  if (p >= 70) return { text: 'П1', type: 'home' };
-  if (p >= 65) return { text: '1Х', type: 'double' };
-  if (p <= 58) return { text: 'Х2', type: 'away' };
-  return { text: '1Х', type: 'double' };
-}
-
-function extractAiComment_(predStr) {
-  const s = String(predStr || '');
-  const lines = s.split('\n');
-  if (lines.length > 1) {
-    return lines.slice(1).join(' ').replace(/^(🧠\s*Claude|🤖\s*Qwen\s*\(резерв\)|📐\s*Авто-анализ|📰\s*Tavily[^:]*)\s*:\s*/i, '').trim();
-  }
-  const dashIdx = s.lastIndexOf('—');
-  return dashIdx > 0 ? s.slice(dashIdx + 1).trim() : '';
-}
-
-function setStake(val) {
-  currentStake = val;
-  if (activeTab === 'express') renderView(generateClientExpress(cachedMatches));
-}
+function setStake(v) { currentStake = v; if (activeTab === 'express') renderView(generateClientExpress(cachedMatches)); }
 
 function renderExpressTicket_(ticket) {
   const legs = ticket?.matches || [];
   if (legs.length < 2) {
     return `
       <div class="state-empty">
-        Пока недостаточно событий для сборки двойника 65%+.
+        Недостаточно проверенных матчей без риска «автобуса» и роста кэфа для двойника.
         <div class="state-diag">${esc(lastDiagInfo)}</div>
       </div>
     `;
   }
-  let totalOdd = 1;
-  const legsHtml = legs.map((m, i) => {
-    const odd = parseFloat(m.odd) || 1.62;
-    totalOdd *= odd;
-    return `
-      <div class="ticket-leg">
-        <div class="ticket-leg-title">${i + 1}. ${esc(m.home)} — ${esc(m.away)}</div>
-        <div class="ticket-leg-meta">
-          <span>${esc(m.league || 'Лига')}</span>
-          <span style="color:var(--neon-mint);font-family:'JetBrains Mono';font-weight:800;">ТБ 2.5 · @ ${odd.toFixed(2)}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-
+  const totalOdd = legs.reduce((acc, m) => acc * m.oddNum, 1);
   const payout = Math.round(currentStake * totalOdd);
   const chips = [500, 1000, 2500, 5000].map(v =>
     `<button class="chip-amount ${currentStake === v ? 'active' : ''}" onclick="setStake(${v})">${v} ₽</button>`
@@ -715,10 +685,18 @@ function renderExpressTicket_(ticket) {
   return `
     <div class="express-ticket">
       <div class="ticket-top">
-        <div style="font-size:11px;font-weight:800;color:var(--neon-gold);">🔥 ЭКСПРЕСС ДНЯ</div>
+        <div style="font-size:11px;font-weight:800;color:var(--neon-gold);">🔥 ЭКСПРЕСС ДНЯ (БЕЗ АВТОБУСОВ)</div>
         <div class="ticket-kef-hero">${totalOdd.toFixed(2)}</div>
       </div>
-      ${legsHtml}
+      ${legs.map((m, i) => `
+        <div class="ticket-leg">
+          <div class="ticket-leg-title">${i + 1}. ${esc(m.home)} — ${esc(m.away)}</div>
+          <div class="ticket-leg-meta">
+            <span>${esc(m.league)} · ${esc(m.lineDelta)}</span>
+            <span style="color:var(--neon-mint);font-family:'JetBrains Mono';font-weight:800;">${esc(m.market)} @ ${m.odd.toFixed ? m.odd.toFixed(2) : esc(m.odd)}</span>
+          </div>
+        </div>
+      `).join('')}
       <div class="calc-payout-box">
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
           <span>Выплата при ${currentStake} ₽:</span>
@@ -726,36 +704,56 @@ function renderExpressTicket_(ticket) {
         </div>
         <div class="payout-chips">${chips}</div>
       </div>
-      <a href="${REF_LINK}" target="_blank" rel="noopener" class="btn-bet-ref" style="justify-content:center;padding:12px;">🎁 Собрать купон в Балтбет</a>
+      <a href="${REF_LINK}" target="_blank" rel="noopener" class="btn-bet-ref" style="display:block;text-align:center;padding:12px;">🎁 Собрать купон в Балтбет</a>
     </div>
   `;
 }
 
+function setArchiveFilter(f) { archiveFilter = f; renderView(cachedArchive); }
+
 function renderArchiveList_(rows) {
-  if (!rows || !rows.length) {
-    return `
-      <div class="state-empty">
-        Архив пока пуст.
-        <div class="state-diag">${esc(lastDiagInfo)}</div>
-      </div>
-    `;
+  const filtered = archiveFilter === 'ALL' ? rows : rows.filter(r => r.settleType === archiveFilter);
+  const counts = {
+    win: rows.filter(r => r.settleType === 'WIN').length,
+    loss: rows.filter(r => r.settleType === 'LOSS').length,
+    push: rows.filter(r => r.settleType === 'PUSH').length,
+    noscore: rows.filter(r => r.settleType === 'NO_SCORE' || r.settleType === 'PENDING').length
+  };
+
+  const bar = `
+    <div class="archive-summary-bar">
+      <span>В+ <b>${counts.win}</b> · П- <b>${counts.loss}</b> · ♻️ <b>${counts.push}</b> · Без счёта <b>${counts.noscore}</b></span>
+      <span style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="status-chip ${archiveFilter === 'ALL' ? 'active' : ''}" onclick="setArchiveFilter('ALL')">Все</button>
+        <button class="status-chip ${archiveFilter === 'WIN' ? 'active' : ''}" onclick="setArchiveFilter('WIN')">Зашло</button>
+        <button class="status-chip ${archiveFilter === 'LOSS' ? 'active' : ''}" onclick="setArchiveFilter('LOSS')">Мимо</button>
+        <button class="status-chip ${archiveFilter === 'NO_SCORE' ? 'active' : ''}" onclick="setArchiveFilter('NO_SCORE')">Без счёта</button>
+      </span>
+    </div>
+  `;
+
+  if (!filtered.length) {
+    return bar + `<div class="state-empty">Нет записей по выбранному срезу.<div class="state-diag">${esc(lastDiagInfo)}</div></div>`;
   }
-  return rows.slice(-40).reverse().map(m => {
-    const st = String(m.status || m.result || '—');
-    const isWon = st.includes('Зашёл') || st.includes('✅');
-    const isPush = st.includes('Возврат') || st.includes('♻️');
-    const badge = isWon
-      ? '<span class="badge-tag badge-won">✅ ЗАШЁЛ</span>'
-      : (isPush ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>' : '<span class="badge-tag badge-drop">❌ МИМО</span>');
+
+  return bar + filtered.slice(-50).reverse().map(m => {
+    const badge = m.settleType === 'WIN'
+      ? '<span class="badge-tag badge-win">✅ ЗАШЁЛ</span>'
+      : m.settleType === 'LOSS'
+        ? '<span class="badge-tag badge-loss">❌ МИМО</span>'
+        : m.settleType === 'PUSH'
+          ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>'
+          : '<span class="badge-tag badge-noscore">⏳ БЕЗ СЧЁТА</span>';
+
     return `
       <div class="match-card">
         <div class="card-top">
-          <span class="league-label">${esc(m.league || 'Архив')}</span>
+          <span class="league-label">${esc(m.league)} · ${esc(m.time)}</span>
           ${badge}
         </div>
         <div class="teams-matchup">
           <div class="team-name home">${esc(m.home)}</div>
-          <div class="match-indicator">${esc(m.score || '—')}</div>
+          <div class="match-indicator">${esc(m.score)}</div>
           <div class="team-name away">${esc(m.away)}</div>
         </div>
       </div>
@@ -765,145 +763,134 @@ function renderArchiveList_(rows) {
 
 function renderView(data) {
   const app = document.getElementById('app');
-  const searchBox = document.getElementById('search-box-wrap');
-  const statusChips = document.getElementById('status-chips-wrap');
-  const leaguesScroll = document.getElementById('leagues-container');
-
   const isToday = activeTab === 'today';
-  if (searchBox) searchBox.style.display = isToday ? 'flex' : 'none';
-  if (statusChips) statusChips.style.display = isToday ? 'flex' : 'none';
-  if (leaguesScroll) leaguesScroll.style.display = isToday ? 'flex' : 'none';
+  document.getElementById('search-box-wrap').style.display = isToday ? 'flex' : 'none';
+  document.getElementById('status-chips-wrap').style.display = isToday ? 'flex' : 'none';
+  document.getElementById('leagues-container').style.display = isToday ? 'flex' : 'none';
 
-  if (activeTab === 'express') {
-    app.innerHTML = renderExpressTicket_(data);
-    return;
-  }
-
-  if (activeTab === 'stats') {
-    app.innerHTML = renderArchiveList_(Array.isArray(data) ? data : cachedArchive);
-    return;
-  }
+  if (activeTab === 'express') { app.innerHTML = renderExpressTicket_(data); return; }
+  if (activeTab === 'stats') { app.innerHTML = renderArchiveList_(Array.isArray(data) ? data : cachedArchive); return; }
 
   let list = Array.isArray(data) ? data.slice() : [];
-
-  if (activeLeague !== 'ALL') {
-    list = list.filter(m => (m.league || '').trim() === activeLeague);
-  }
-
-  if (activeStatusFilter === 'AI_TOP') {
-    list = list.filter(m => String(m.prediction || '').includes('🟢') || String(m.prediction || '').includes('💎'));
-  } else if (activeStatusFilter === 'LIVE') {
-    list = list.filter(m => String(m.status || m.result || '').includes('Live'));
-  } else if (activeStatusFilter === 'UPCOMING') {
-    list = list.filter(m => !String(m.status || m.result || '').includes('Live') && !String(m.status || m.result || '').includes('Зашёл') && !String(m.status || m.result || '').includes('Не зашёл') && !String(m.status || m.result || '').includes('Возврат'));
-  } else if (activeStatusFilter === 'VALUE') {
-    list = list.filter(m => String(m.prediction || '').includes('💎') || String(m.prediction || '').includes('Прогруз'));
-  }
+  if (activeLeague !== 'ALL') list = list.filter(m => m.league === activeLeague);
+  if (activeStatusFilter === 'READY') list = list.filter(m => m.grade === 'DIAMOND' || m.grade === 'GO');
+  else if (activeStatusFilter === 'ALT') list = list.filter(m => m.grade === 'ALT' || m.market !== 'ТБ 2.5');
+  else if (activeStatusFilter === 'LIVE') list = list.filter(m => /live/i.test(m.status));
+  else if (activeStatusFilter === 'SKIP') list = list.filter(m => m.isSkip || m.isBusRisk);
 
   if (currentSearch) {
-    list = list.filter(m => (m.home || '').toLowerCase().includes(currentSearch) || (m.away || '').toLowerCase().includes(currentSearch));
+    list = list.filter(m => `${m.home} ${m.away} ${m.league}`.toLowerCase().includes(currentSearch));
   }
 
   if (!list.length) {
     app.innerHTML = `
       <div class="state-empty">
-        На сегодня нет матчей по выбранному фильтру.
+        Нет матчей по выбранному фильтру.
         <div class="state-diag">${esc(lastDiagInfo)}</div>
         <button class="btn-diag-reset" onclick="resetFilters()">Сбросить фильтры</button>
-        <button class="btn-diag-reset" style="margin-left:6px;" onclick="fetchData(true)">Обновить с сервера</button>
       </div>
     `;
     return;
   }
 
   list.sort((a, b) => {
-    if (currentSort === 'AI_PRIORITY') {
-      const pAiA = getAiPriority_(a.prediction);
-      const pAiB = getAiPriority_(b.prediction);
-      if (pAiB !== pAiA) return pAiB - pAiA;
-      return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
-    }
-    if (currentSort === 'PROB') return (parseInt(b.probability) || 0) - (parseInt(a.probability) || 0);
-    if (currentSort === 'ODD') return (parseFloat(b.odd) || 0) - (parseFloat(a.odd) || 0);
-    if (currentSort === 'TIME') return String(a.time || '').localeCompare(String(b.time || ''));
+    if (currentSort === 'GRADE') return (gradeScore_(b.grade) - gradeScore_(a.grade)) || (b.probability - a.probability);
+    if (currentSort === 'PROB') return b.probability - a.probability;
+    if (currentSort === 'ODD') return (b.oddNum || 0) - (a.oddNum || 0);
+    if (currentSort === 'TIME') return a.time.localeCompare(b.time);
     return 0;
   });
 
   app.innerHTML = list.map(m => {
-    const prob = parseInt(m.probability) || 60;
-    const predStr = String(m.prediction || '');
-    const statusStr = String(m.status || m.result || '');
-    const isLive = statusStr.includes('Live');
-    const isWon = statusStr.includes('Зашёл');
-    const isPush = statusStr.includes('Возврат') || statusStr.includes('♻️');
-    const isLost = !isWon && !isPush && statusStr.includes('Не зашёл');
-    const isDiamond = predStr.includes('💎') || Boolean(m.isDiamond);
-    const hasDrop = predStr.includes('📉') || predStr.includes('Прогруз');
-    const isAiGreen = predStr.includes('🟢');
-    const isAiRed = predStr.includes('🔴') || predStr.includes('НЕ ВЕРИТ');
-    const isAiYellow = !isDiamond && !isAiGreen && !isAiRed && (predStr.includes('🟡') || predStr.includes('СТРАХОВКА'));
+    const isLive = /live/i.test(m.status);
+    const cardClass = m.isSkip || m.isBusRisk ? 'ai-skip' : (m.grade === 'DIAMOND' ? 'ai-diamond' : 'ai-green');
+    const lineClass = m.lineDir === 'DOWN' ? 'line-down' : (m.lineDir === 'UP' ? 'line-up' : 'line-flat');
 
-    const aiComment = extractAiComment_(predStr);
-    const outcome = estimateOutcome(prob);
+    const gradeBadge = m.isSkip
+      ? '<span class="badge-tag badge-loss">⛔ NO BET</span>'
+      : m.isBusRisk
+        ? '<span class="badge-tag badge-gold">🚌 АВТОБУС-РИСК</span>'
+        : m.grade === 'DIAMOND'
+          ? '<span class="badge-tag badge-cyan">💎 АЛМАЗ</span>'
+          : m.grade === 'ALT'
+            ? '<span class="badge-tag badge-gold">🔀 АЛЬТЕРНАТИВА</span>'
+            : '<span class="badge-tag badge-win">🟢 В РАБОТУ</span>';
 
-    const centerBox = (isLive || (m.score !== undefined && m.score !== '' && m.score !== '—'))
-      ? `<div class="match-indicator live">${esc(m.score || '0:0')}</div>`
-      : `<div class="match-indicator">${esc(m.time || '18:00')}</div>`;
-
-    let kefDisplay = esc(m.odd || '1.80');
-    const oddNum = parseFloat(m.odd);
-    const openNum = parseFloat(m.openOdd);
-    if (isFinite(openNum) && isFinite(oddNum) && openNum > oddNum) {
-      kefDisplay = `${esc(m.openOdd)} ➔ ${esc(m.odd)} <span class="kef-drop-arrow">📉</span>`;
-    }
+    const centerBox = (isLive || m.hasScore)
+      ? `<div class="match-indicator live">${esc(m.score)}</div>`
+      : `<div class="match-indicator">${esc(m.time)}</div>`;
 
     return `
-      <div class="match-card ${isWon || isLost ? 'finished' : ''} ${(isAiGreen || isDiamond) ? 'ai-green' : (isAiRed ? 'ai-red' : '')}">
+      <div class="match-card ${cardClass}">
         <div class="card-top">
-          <span class="league-label">${esc(m.league || 'Турнир')} · xG ${esc(m.totalDisplay || '2.5')}</span>
+          <span class="league-label">${esc(m.league)} · xG ${esc(m.totalDisplay)}</span>
           <div class="badges-group">
             ${isLive ? '<span class="badge-tag badge-live">🔴 LIVE</span>' : ''}
-            ${isWon ? '<span class="badge-tag badge-won">✅ ЗАШЁЛ</span>' : ''}
-            ${isPush ? '<span class="badge-tag badge-push">♻️ ВОЗВРАТ</span>' : ''}
-            ${isLost ? '<span class="badge-tag badge-drop">❌ МИМО</span>' : ''}
-            ${isDiamond ? '<span class="badge-tag badge-ai-green">💎 АЛМАЗ 3/3</span>' : (isAiGreen ? '<span class="badge-tag badge-ai-green">🟢 ИИ ЗА</span>' : '')}
-            ${isAiYellow ? '<span class="badge-tag badge-ai-yellow">🟡 СТРАХОВКА</span>' : ''}
-            ${isAiRed ? '<span class="badge-tag badge-ai-red">🔴 ПРОПУСК</span>' : ''}
-            ${hasDrop ? '<span class="badge-tag badge-drop">📉 ПРОГРУЗ</span>' : ''}
+            ${gradeBadge}
           </div>
         </div>
+
         <div class="teams-matchup">
           <div class="team-name home">${esc(m.home)}</div>
           ${centerBox}
           <div class="team-name away">${esc(m.away)}</div>
         </div>
 
-        <div class="outcome-row">
-          <span class="outcome-label">Прогноз на исход (1X2):</span>
-          <span class="outcome-val">${esc(m.outcome || outcome.text)}</span>
+        <div class="intel-grid">
+          <div class="intel-cell">
+            <span class="intel-k">Линия (T-60 → T-15)</span>
+            <span class="intel-v ${lineClass}">${esc(m.lineDelta)}</span>
+          </div>
+          <div class="intel-cell">
+            <span class="intel-k">Схемы / составы</span>
+            <span class="intel-v">${esc(m.formations)}</span>
+          </div>
+          <div class="intel-cell">
+            <span class="intel-k">Травмы / новости</span>
+            <span class="intel-v">${esc(m.injuries)}</span>
+          </div>
+          <div class="intel-cell">
+            <span class="intel-k">Погода / контекст</span>
+            <span class="intel-v">${esc(m.weather)}</span>
+          </div>
         </div>
 
-        ${aiComment ? `<div class="ai-comment-box">🤖 ${esc(aiComment)}</div>` : ''}
+        <div class="breakdown-box">
+          <div>${esc(m.comment || m.contextNote)}</div>
+          <details>
+            <summary>Разбор T-15 и обратная связь ИИ</summary>
+            <div class="breakdown-lines">
+              <div><b>Мотивация и сетка:</b> ${esc(m.contextNote)}</div>
+              <div><b>Оценка ИИ:</b> ${esc(m.claudeAudit || 'сверяется с движением линии и риском низкого блока')}</div>
+            </div>
+          </details>
+        </div>
+
         <div class="prob-meter">
           <div class="prob-meta">
-            <span>Вероятность ТБ 2.5 ${esc(m.stars || '⭐⭐⭐')}</span>
-            <span style="color:var(--neon-mint); font-family:'JetBrains Mono';">${prob}%</span>
+            <span>Оценка прохода верха</span>
+            <span style="color:var(--neon-mint);font-family:'JetBrains Mono';">${m.probability}%</span>
           </div>
           <div class="prob-meter-bg">
-            <div class="prob-meter-fill" style="width: ${Math.max(0, Math.min(100, prob))}%;"></div>
+            <div class="prob-meter-fill" style="width:${m.probability}%;"></div>
           </div>
         </div>
+
         <div class="card-footer">
           <div class="kef-stack">
+            <span class="market-pill">${esc(m.market)}</span>
             <span class="kef-caption">КЭФ:</span>
-            <span class="kef-figure">${kefDisplay}</span>
+            <span class="kef-figure">${m.odd ? esc(m.odd) : '—'}</span>
           </div>
           <div class="actions-cluster">
             <button class="btn-icon-share"
               data-home="${esc(m.home)}"
               data-away="${esc(m.away)}"
-              data-odd="${esc(m.odd || '1.80')}"
-              data-prob="${prob}"
+              data-market="${esc(m.market)}"
+              data-odd="${esc(m.odd || '—')}"
+              data-line="${esc(m.lineDelta)}"
+              data-grade="${esc(m.grade)}"
+              data-prob="${m.probability}"
               onclick="sharePredictionFromBtn(this)"
               title="Поделиться">
               <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
